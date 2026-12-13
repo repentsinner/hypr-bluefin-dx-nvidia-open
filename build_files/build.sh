@@ -529,6 +529,20 @@ cat > /usr/lib/sysctl.d/90-inotify.conf <<'EOF'
 fs.inotify.max_user_instances = 512
 EOF
 
+# Host prerequisites for rootless kind on podman (§spec:rootless-k8s-enabling).
+# A rootless container cannot load kernel modules, and autoloading does not
+# reach a request from its user namespace, so the host loads the iptables
+# modules kind's rootless guide requires at boot. Their absence is the likely
+# reason CoreDNS could not reach the API server (#63).
+mkdir -p /usr/lib/modules-load.d
+cat > /usr/lib/modules-load.d/kind-iptables.conf <<'EOF'
+ip_tables
+iptable_nat
+ip6_tables
+ip6table_nat
+EOF
+cp /ctx/kind-provider.conf /etc/environment.d/kind-provider.conf
+
 # Turn an unrecoverable hang into a recorded panic. The capture chain below
 # this is already complete — pstore registers the firmware-backed ERST
 # backend and systemd-pstore.service is enabled in the base image — but

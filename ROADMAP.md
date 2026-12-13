@@ -74,20 +74,13 @@ around it.
 
 ## Rootless container enabling config §road:rootless-k8s-enabling
 
-### Load the iptables modules at boot §road:kind-iptables-modules
+### Verify rootless kind on a workstation §road:kind-rootless-verify
 
-Write `/usr/lib/modules-load.d/kind-iptables.conf` listing `ip_tables`,
-`iptable_nat`, `ip6_tables` and `ip6table_nat`, so CoreDNS in a rootless
-`kind` cluster can reach the API server (#63). No dependencies.
-Files: `build_files/build.sh`.
-§spec:rootless-k8s-enabling
-
-### Select podman as the kind provider §road:kind-podman-enabling
-
-Export `KIND_EXPERIMENTAL_PROVIDER=podman` system-wide via
-`/etc/environment.d/`, matching the electron-wayland pattern
-(§spec:wayland-config). No dependencies.
-Files: `build_files/build.sh`, new `build_files/kind-provider.conf`.
+The iptables modules load at boot from
+`/usr/lib/modules-load.d/kind-iptables.conf`, and
+`/etc/environment.d/kind-provider.conf` selects podman for `kind`
+(`build_files/build.sh`, `build_files/kind-provider.conf`). What is left
+is the cluster that proves them (#62, #63).
 §spec:rootless-k8s-enabling
 
 **Verify:** On a booted image, `lsmod` lists the four iptables modules,
