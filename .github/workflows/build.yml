@@ -11,6 +11,10 @@ on:
       - main
     tags:
       - 'v*'
+    # version.txt stays out of paths-ignore: Flywheel's release commit
+    # changes only it and CHANGELOG.md, and its build is the one that labels
+    # latest with the new release (§spec:oci-version-label). It cancels the
+    # merge build still running under the old number (concurrency below).
     paths-ignore:
       - '*.md'
       - 'LICENSE'
@@ -18,7 +22,6 @@ on:
       - 'disk_config/**'
       - 'cosign.*'
       - '.flywheel.yml'
-      - 'version.txt'
       - 'artifacthub-repo.yml'
   workflow_dispatch:
 

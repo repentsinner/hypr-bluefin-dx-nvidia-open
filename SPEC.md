@@ -1400,6 +1400,18 @@ workflow removes the cascade rather than working around it.
 The `org.opencontainers.image.version` label is set to the value of
 `version.txt` for all builds.
 
+A push to the default branch that changes only `version.txt` shall start
+a `latest` build, and that build shall cancel any `latest` build still in
+progress.
+
+*Why*: Flywheel writes `version.txt` in a release commit after the merge
+it releases, and the merge's own build has already read the previous
+version by then. Without a build of the release commit, every `latest`
+image carried the number of the release before it. The release commit
+lands seconds after the merge, so cancelling the merge build keeps one
+build per release. Rebuilding `latest` from the release tag was rejected:
+tag builds feed only `stable` (§spec:tag-builds-stable-channel).
+
 ### Image retention §spec:image-retention
 
 A scheduled cleanup prunes the package on GHCR:
