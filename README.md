@@ -5,17 +5,6 @@ It provides a keyboard-driven tiling desktop, updates as one image that
 applies on the next reboot, and keeps development tools outside the
 image so they update on their own schedule.
 
-## Design choices
-
-| Choice | Reason |
-| --- | --- |
-| **[Universal Blue](https://github.com/ublue-os)'s [base-nvidia](https://github.com/ublue-os/main) as the base** | It provides Fedora with NVIDIA's open kernel modules and no desktop environment, so every desktop package in the image is an explicit choice. |
-| **[Niri](https://github.com/niri-wm/niri) as the compositor** | Niri scales fractionally through `wp-fractional-scale-v1`, which keeps text sharp at 1.25x or 1.5x. Windows tile in a horizontal strip that scrolls, so each column keeps its width however many windows are open. The image installs a release build of a niri fork that adds a window desaturation rule. |
-| **A Wayland session** | X11 applications run through xwayland-satellite, which niri starts when an X11 client connects. |
-| **Silent notifications** | Mako keeps notifications in its history without showing popups, and a waybar indicator shows when some are waiting. |
-| **Focus follows the mouse** | Moving the pointer focuses a window. Keyboard navigation works alongside it. |
-| **Tools outside the image** | The image carries only the tools its own configuration calls. Standalone tools install per user, and development toolchains live in a distrobox container, so neither waits on an image update. |
-
 ## Goals
 
 1. **Reproducibility.** An immutable system image whose packages are listed
@@ -25,12 +14,43 @@ image so they update on their own schedule.
    displays.
 4. **NVIDIA support.** Full use of NVIDIA GPUs, for the desktop, for CUDA,
    and for passing a GPU to a virtual machine.
-5. **Keyboard-driven work.** Window management that needs no mouse.
+5. **Keyboard-driven work.** Window management that works from the
+   keyboard alone.
 6. **Clean separation.** The image holds the session and the tools its
    configuration calls; everything else installs per user or in a
    container.
 
-## What the image includes
+## Design choices
+
+| Choice | Reason |
+| --- | --- |
+| **[Universal Blue](https://github.com/ublue-os)'s [base-nvidia](https://github.com/ublue-os/main) as the base** | It provides Fedora with NVIDIA's open kernel modules and no desktop environment, so every desktop package in the image is an explicit choice. |
+| **[Niri](https://github.com/niri-wm/niri) as the compositor** | Niri scales fractionally through `wp-fractional-scale-v1`, which keeps text sharp at 1.25x or 1.5x. Windows tile in a horizontal strip that scrolls, so each column keeps its width however many windows are open. The image installs a release build of a niri fork that adds a window desaturation rule. |
+| **A Wayland session** | X11 applications run through xwayland-satellite, which niri starts when an X11 client connects. |
+| **Silent notifications** | Mako keeps notifications in its history without showing popups, and a waybar indicator shows when some are waiting. |
+| **Focus follows the mouse** | Moving the pointer focuses a window. Keyboard navigation works alongside it. |
+| **Tools outside the image** | The image carries only the tools its own configuration calls. Standalone tools install per user, and development toolchains live in a distrobox container, so both update on their own schedule. |
+
+## Package management
+
+On an immutable system, where a tool lands is decided by what calls it.
+Anything the image's own configuration calls ships in the image, because
+the configuration and the binary have to update together. Everything else
+installs outside the image, so it updates without a rebuild or a reboot:
+
+| Layer | For | Example |
+| --- | --- | --- |
+| **System image** | Session infrastructure, system services, and the binaries the image's own configuration and services call | Niri, greetd, libvirt, `starship`, `direnv`, `docker-compose` |
+| **Per-user tools** (`~/.local/bin`) | Standalone command-line tools that nothing in the image refers to | Claude Code, uv, `gh`, `chezmoi`, and the Kubernetes clients through mise |
+| **Distrobox** | Development toolchains that need a full distribution userland: packages, compilers, headers | The userbox (Flutter through `fvm`), or `distrobox create --image fedora:latest` |
+| **Flatpak** | Sandboxed GUI applications | `flatpak install --user flathub org.gnome.Evince` |
+
+`ujust setup-user` installs the per-user tools and assembles the userbox.
+
+The ujust recipes ship in the image, in `/usr/share/ublue-os/just/`, and
+update with it. Run `ujust --list` to see them.
+
+## Image contents
 
 The base image (`base-nvidia:latest`, which tracks the current Fedora
 release) provides Fedora, NVIDIA's open kernel modules, Podman, distrobox,
@@ -48,7 +68,7 @@ This image adds the following.
 - **Screenshots:** Grim and Slurp
 - **Screen recording:** wf-recorder
 - **Wallpaper:** swaybg
-- **File manager:** Thunar
+- **File manager:** Thunar, with SMB shares that Flatpak apps can open
 - **Display layout:** wdisplays
 - **Utilities:** wl-clipboard, cliphist, pamixer, brightnessctl
 
@@ -78,7 +98,7 @@ starts with them.
   when an NVIDIA GPU drives a monitor and the machine isn't set up to pass
   that GPU to a VM. Otherwise applications render on the integrated GPU.
 
-## Install
+## Installation
 
 ### Install on a new machine
 
@@ -92,8 +112,7 @@ for the target disk and creates the user account.
 2. Write the ISO to a USB drive and boot from it.
 3. Choose the disk and create your account when Anaconda asks.
 
-The installed system updates from the published image, not from the USB
-drive.
+The installed system updates from the published image.
 
 ### Switch an existing system
 
@@ -104,7 +123,7 @@ sudo bootc switch ghcr.io/repentsinner/tilefin-nvidia-open
 sudo reboot
 ```
 
-## Set up
+## Setup
 
 ### Set up your user environment
 
@@ -128,8 +147,8 @@ The recipe offers a menu of:
   version manager, to `~/.local/bin`.
 
 The shell tools behind the image's aliases and prompt (`bat`, `eza`,
-`zoxide`, `direnv`, `starship`, `rbw`) ship in the image and need no
-setup.
+`zoxide`, `direnv`, `starship`, `rbw`) ship in the image and are ready at
+first login.
 
 To assemble the userbox from a different image:
 
@@ -172,8 +191,8 @@ it. To hold a machine on its current image, turn on production mode:
 ujust production-mode --start
 ```
 
-While production mode is on, `ujust update` still applies the latest image
-on demand. To resume automatic updates:
+While production mode is on, `ujust update` still applies the newest image
+on the machine's channel on demand. To resume automatic updates:
 
 ```bash
 ujust production-mode --stop
@@ -220,14 +239,14 @@ ujust hot-development --start
 ujust hot-development --stop
 ```
 
-Production mode is described under [Updates](#updates). When both are on,
-production mode wins.
+[Updates](#updates) covers production mode. When both are on, production
+mode wins.
 
 To suspend by hand in any mode, press **Super+Shift+L**. A USB keyboard,
 mouse or wireless receiver wakes the machine, if the firmware allows
 waking from USB.
 
-### Virtual machines
+### Start and stop a VM
 
 To start, stop, or check a VM without opening virt-manager:
 
@@ -237,16 +256,16 @@ ujust vm stop
 ujust vm status
 ```
 
-`stop` asks the guest to shut down and waits for it, so the guest can save
-its work. If a guest hangs instead of shutting down, power it off with
-`ujust vm stop --force`. When more than one VM is defined, add its name,
-for example `ujust vm start win11`.
+`stop` asks the VM's operating system to shut down and waits for it, so
+the VM can save its work. If a VM hangs instead of shutting down, power it
+off with `ujust vm stop --force`. When more than one VM is defined, add
+its name, for example `ujust vm start win11`.
 
 ### Pass the NVIDIA GPU to a VM
 
 A machine with an integrated GPU can hand its NVIDIA GPU to a VM, for
 software that needs Windows and a real GPU. The desktop stays on the
-integrated GPU, and Looking Glass shows the guest's screen in a window,
+integrated GPU, and Looking Glass shows the VM's screen in a window,
 pixel for pixel. The NVIDIA GPU returns to Linux whenever the VM is off,
 so CUDA work keeps it the rest of the time.
 
@@ -266,8 +285,8 @@ so CUDA work keeps it the rest of the time.
    UEFI firmware with Secure Boot, a virtio disk and network card, and the
    [virtio-win](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso)
    ISO attached for drivers. For Windows 11, choose it as the operating
-   system so virt-manager adds the TPM. Install the guest, then the
-   virtio guest tools from that ISO.
+   system so virt-manager adds the TPM. Install Windows, then the virtio
+   guest tools from that ISO.
 4. **Add the GPU and Looking Glass's shared memory.** With the VM off, add
    both of the NVIDIA GPU's functions (the GPU and its audio device) as
    PCI host devices, then add this to the VM's XML with
@@ -280,16 +299,17 @@ so CUDA work keeps it the rest of the time.
    </shmem>
    ```
 
-   If `setup-gpu-passthrough` reported guest address-width settings,
+   If `setup-gpu-passthrough` reported address-width settings for the VM,
    rerun it and let it apply them to this VM.
-5. **Install the guest software.** Start the VM and, inside it, install
+5. **Install the VM's software.** Start the VM and, inside it, install
    NVIDIA's driver for your GPU and the **Looking Glass B7 host** from
    [looking-glass.io](https://looking-glass.io/downloads). The host must be
    B7 to match the client in this image.
 6. **Give the NVIDIA GPU a display.** Looking Glass captures what the GPU
-   draws, and a GPU with no monitor draws nothing. Run a cable from the
-   NVIDIA GPU to a second input on your monitor, or use a dummy plug.
-7. **Remove the emulated display**, so the guest has only the real GPU:
+   draws, and the GPU only draws when a monitor is attached. Run a cable
+   from the NVIDIA GPU to a second input on your monitor, or use a dummy
+   plug.
+7. **Remove the emulated display**, so the VM has only the real GPU:
 
    ```bash
    virt-xml --connect qemu:///system <vm> --edit --video model.type=none
@@ -304,30 +324,30 @@ Glass** from the launcher. It opens fullscreen on its own workspace:
 - **Super+Shift+Escape** takes niri's shortcuts back from any app that has
   grabbed the keyboard.
 
-Shut the guest down from inside it, or with `ujust vm stop`. If you shut
-the host down with the guest still running, the host shuts the guest down
-first and waits for it. The host won't sleep while the guest has the GPU,
-because sleep cuts the GPU's power under the guest. To suspend, shut the
-guest down first, then suspend the host. To keep the guest's open windows
-across that, hibernate the guest instead of shutting it down: hibernation
-saves its session to its own disk and powers it off, which hands the GPU
+Shut the VM down from inside it, or with `ujust vm stop`. If you shut the
+host down with the VM still running, the host shuts the VM down first and
+waits for it. The host won't sleep while the VM has the GPU, because sleep
+cuts the GPU's power under the VM. To suspend, shut the VM down first,
+then suspend the host. To keep the VM's open windows across that,
+hibernate Windows instead of shutting it down: hibernation saves its
+session to the VM's own disk and powers the VM off, which hands the GPU
 back.
 
 #### Regain control when Looking Glass fails
 
-The monitor cable shows the guest's screen but sends it no keyboard or
-mouse input. To regain control, give the VM an emulated display again,
-restart it, and use virt-manager's console:
+The monitor cable shows the VM's screen but sends it no keyboard or mouse
+input. To regain control, give the VM an emulated display again, restart
+it, and use virt-manager's console:
 
 ```bash
-virt-xml --connect qemu:///system <vm> --add-device --video virtio
+virt-xml --connect qemu:///system <vm> --edit --video model.type=virtio
 ujust vm stop --force
 ujust vm start
 ```
 
 Remove the emulated display again (step 7) once Looking Glass works.
 
-### Blackmagic capture cards
+### Install Blackmagic capture card drivers
 
 The DeckLink drivers come from Blackmagic as a Desktop Video for Linux
 download. To build and install the kernel modules, firmware and tools from
@@ -364,25 +384,6 @@ configuration options.
 - **Super+/** shows the key bindings.
 - **Super+Shift+Escape** takes niri's shortcuts back from an app that has
   grabbed the keyboard.
-
-## Package management
-
-On an immutable system, where a tool lands depends on what depends on it.
-Anything the image's own configuration calls ships in the image, because
-the configuration and the binary have to update together. Everything else
-installs outside the image, so it updates without a rebuild or a reboot:
-
-| Layer | For | Example |
-| --- | --- | --- |
-| **System image** | Session infrastructure, system services, and the binaries the image's own configuration and services call | Niri, greetd, libvirt, `starship`, `direnv`, `docker-compose` |
-| **Per-user tools** (`~/.local/bin`) | Standalone command-line tools that nothing in the image refers to | Claude Code, uv, `gh`, `chezmoi`, and the Kubernetes clients through mise |
-| **Distrobox** | Development toolchains that need a full distribution userland: packages, compilers, headers | The userbox (Flutter through `fvm`), or `distrobox create --image fedora:latest` |
-| **Flatpak** | Sandboxed GUI applications | `flatpak install --user flathub org.gnome.Evince` |
-
-`ujust setup-user` installs the per-user tools and assembles the userbox.
-
-The ujust recipes ship in the image, in `/usr/share/ublue-os/just/`, and
-update with it. Run `ujust --list` to see them.
 
 ## Contributing
 
