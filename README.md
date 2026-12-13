@@ -144,8 +144,8 @@ The recipe offers a menu of:
   The recipe also removes any userbox export in `~/.local/bin` that has
   the same name as a tool in the image, so the image's copy runs on the
   host.
-- **Flatpak applications:** Firefox, Bitwarden, Slack, Discord, Signal,
-  Proton VPN, and Trayscale.
+- **Flatpak applications:** Zen, Firefox, Bitwarden, Slack, Discord, Signal,
+  Proton VPN, Trayscale, Ristretto (image viewer) and Ente Photos.
 - **The userbox:** a distrobox container that carries development
   toolchains needing a full Fedora userland. It exports `fvm`, the Flutter
   version manager, to `~/.local/bin`.
