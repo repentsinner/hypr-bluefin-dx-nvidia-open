@@ -1,3 +1,11 @@
+# [0.17.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.16.0...v0.17.0) (2026-12-13)
+
+
+### Features
+
+* **image:** load the iptables modules and select podman for rootless kind ([6c662c5](https://github.com/repentsinner/tilefin-nvidia-open/commit/6c662c5fbafad257e3897ce6f6e8b42724924c2f)), closes [#62](https://github.com/repentsinner/tilefin-nvidia-open/issues/62) [#63](https://github.com/repentsinner/tilefin-nvidia-open/issues/63)
+* **setup-user:** install bws and remove userbox exports that shadow the image ([17f08e2](https://github.com/repentsinner/tilefin-nvidia-open/commit/17f08e2c71d841dc298be83cdb48023aa6156f8e))
+
 # [0.16.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.15.1...v0.16.0) (2026-12-13)
 
 
