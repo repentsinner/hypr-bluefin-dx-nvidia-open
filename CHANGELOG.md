@@ -1,3 +1,10 @@
+## [0.14.1](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.0...v0.14.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **niri:** open Rove at 60% width ([f5cb2f9](https://github.com/repentsinner/tilefin-nvidia-open/commit/f5cb2f95734b10313c24001f2f0051aad4cd4b6b))
+
 # [0.14.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.13.1...v0.14.0) (2026-11-19)
 
 
