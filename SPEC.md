@@ -76,11 +76,12 @@ registers the session with greetd.
 System-wide config lives at `/etc/niri/config.kdl`. Users override via
 `~/.config/niri/config.kdl`.
 
-Editors and browsers (VS Code, Zen, Firefox) open in a column 60% of the
-output's width, because the default column is narrow enough that they
-were widened by hand every time. Other applications keep niri's default.
-The rule matches the app IDs those applications report on Wayland, which
-for VS Code is `com.microsoft.VSCode` rather than its binary name.
+Editors, browsers, and the Rove CNC controller (VS Code, Zen, Firefox,
+Rove) open in a column 60% of the output's width, because the default
+column is narrow enough that they were widened by hand every time.
+Other applications keep niri's default. The
+rule matches the app IDs those applications report on Wayland, which for
+VS Code is `com.microsoft.VSCode` rather than its binary name.
 
 ## Wayland environment §spec:wayland-stack
 
@@ -117,7 +118,9 @@ tmpfiles.d only sets ownership, doesn't create the directory).
 *Status: complete*
 
 - **Terminal**: Ptyxis (GTK4, native distrobox integration).
-- **File manager**: Thunar with gvfs and tumbler.
+- **File manager**: Thunar with gvfs, gvfs-smb (SMB shares) and tumbler.
+  `gvfs-smb` is named explicitly because the build installs with
+  `install_weak_deps=False`.
 - **Media**: mpv.
 - **Polkit**: lxpolkit.
 - **Utilities**: rofimoji, network-manager-applet, wdisplays.
@@ -315,7 +318,7 @@ privileged work. `modprobe` from the hook transitions to `kmod_t`, the
 domain the policy already gives module loading, instead of the daemon
 domain gaining module loading. Managing `nvidia-persistenced` from the
 daemon would need rights to start and stop systemd units, so the hook
-leaves services alone and §spec:passthrough-setup disables
+leaves services alone and §spec:passthrough-setup masks
 `nvidia-persistenced` on passthrough machines. The holder scan reads
 other processes' `/proc` only on the refusal path; where policy denies
 those reads, the refusal stands without names.
@@ -485,8 +488,11 @@ remains. It shall:
 - Write the Flatpak loader overrides (§spec:passthrough-desktop-gpu) to
   the system and user installations on confirmation
   (§spec:flatpak-override-scope).
-- Disable `nvidia-persistenced` on confirmation. It holds the NVIDIA
-  device open, which blocks the handover (§spec:gpu-handover).
+- Mask `nvidia-persistenced` on confirmation. It holds the NVIDIA
+  device open, which blocks the handover (§spec:gpu-handover). The
+  driver package's udev rule starts it whenever an NVIDIA GPU appears,
+  through `SYSTEMD_WANTS`, and that start ignores a disabled unit, so
+  only a mask keeps it stopped.
 - Add the invoking user to the `looking-glass` group, which owns the
   shared-memory file.
 - Compare the IOMMU's address width with the CPU's, and when it is
@@ -496,7 +502,7 @@ remains. It shall:
 The recipe shall never reboot and shall change nothing the operator has
 not confirmed. Its changes take effect at the next login.
 
-*Cost of disabling nvidia-persistenced*: persistence mode keeps the
+*Cost of masking nvidia-persistenced*: persistence mode keeps the
 driver's GPU state initialised while no client holds the GPU. Without it
 the first CUDA client after an idle period waits for the driver to bring
 the GPU up. On a passthrough machine the GPU leaves the host whenever a

@@ -116,7 +116,7 @@ check "the niri include validates"                         'niri validate -c "$(
 FLATPAK_ENV="--env=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/lib/x86_64-linux-gnu/GL/glvnd/egl_vendor.d/50_mesa.json --env=__GLX_VENDOR_LIBRARY_NAME=mesa --env=VK_LOADER_DRIVERS_DISABLE=*nvidia*"
 check "system Flatpaks load only Mesa, at the sandbox path"  'called "flatpak override --system $FLATPAK_ENV"'
 check "user Flatpaks load only Mesa, at the sandbox path"    'called "flatpak override --user $FLATPAK_ENV"'
-check "nvidia-persistenced is disabled"                   'called "systemctl disable --now nvidia-persistenced.service"'
+check "nvidia-persistenced is masked against its udev rule" 'called "systemctl mask --now nvidia-persistenced.service"'
 check "the user joins the looking-glass group"             'called "usermod -aG looking-glass tester"'
 check "the named guest gets the 39-bit limit"              'grep -q "maxphysaddr" "$STUB_DIR/defined.xml" && grep -q "limit=.39" "$STUB_DIR/defined.xml"'
 check "the named guest gets the larger firmware window"    'grep -q "X-PciMmio64Mb,string=131072" "$STUB_DIR/defined.xml"'

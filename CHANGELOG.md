@@ -1,3 +1,24 @@
+# [0.15.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.2...v0.15.0) (2026-12-13)
+
+
+### Features
+
+* **desktop-apps:** mount SMB shares from Thunar with gvfs-smb ([ef8d799](https://github.com/repentsinner/tilefin-nvidia-open/commit/ef8d799ec700212db051f711d8340043d7b22be5))
+
+## [0.14.2](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.1...v0.14.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **passthrough:** mask nvidia-persistenced so its udev rule cannot restart it ([5803a54](https://github.com/repentsinner/tilefin-nvidia-open/commit/5803a549c3eaca54539aff344bcc0b2939019d85))
+
+## [0.14.1](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.0...v0.14.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **niri:** open Rove at 60% width ([f5cb2f9](https://github.com/repentsinner/tilefin-nvidia-open/commit/f5cb2f95734b10313c24001f2f0051aad4cd4b6b))
+
 # [0.14.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.13.1...v0.14.0) (2026-11-19)
 
 
