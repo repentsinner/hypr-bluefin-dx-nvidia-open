@@ -945,8 +945,8 @@ user's development environment in one step:
 The recipe presents three interactive gum menus (all items selected by
 default, user deselects with space):
 
-1. **Native CLI tools** — Claude Code, uv, mise, gh, chezmoi, the lint
-   gate (shellcheck), and the Kubernetes clients. Installed to
+1. **Native CLI tools** — Claude Code, uv, mise, gh, chezmoi, bws, the
+   lint gate (shellcheck), and the Kubernetes clients. Installed to
    `~/.local/bin` via vendor curl installers, upstream release
    binaries, or `mise use -g`. All idempotent.
 2. **Flatpak apps** — Firefox, Bitwarden (selected by default); Slack,
@@ -963,6 +963,23 @@ images or overriding the skel default without chezmoi.
 The recipe is idempotent. Running it again updates native tools,
 skips already-installed Flatpaks, and reassembles the userbox with
 `--replace`.
+
+#### Stale userbox exports §spec:stale-userbox-exports
+
+Before installing anything, the recipe shall remove every distrobox
+export wrapper in `~/.local/bin` whose name matches an executable in
+`/usr/bin`. It shall leave other files in `~/.local/bin` alone, including
+wrappers for tools the image does not ship, such as `fvm`.
+
+*Why*: distrobox removes an export only when told to, never when its
+entry leaves `exported_bins`. A machine assembled before the shell tools
+returned to the image (§spec:image-ships-shell-tools) kept their
+wrappers, and `~/.local/bin` precedes `/usr/bin` on `PATH`
+(§spec:user-local-bin-path). The prompt, `ls` and `cat` then ran inside
+the container: the prompt reported the container on the host, and
+`eza` and `bat` read the container's filesystem. Matching on `/usr/bin`
+catches every shadowing wrapper without a list of tool names to keep in
+step with the image.
 
 ### Compose provider §spec:compose-provider
 

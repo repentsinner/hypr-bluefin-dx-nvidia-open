@@ -137,9 +137,13 @@ ujust setup-user
 The recipe offers a menu of:
 
 - **Standalone tools**, installed into `~/.local/bin`: Claude Code, uv,
-  mise, `gh`, `chezmoi` and the lint gates (`shellcheck`) are selected by
-  default. The Kubernetes clients (`kubectl`, `helm`, `kind`, `talosctl`,
-  `kubeseal`, `mc`) are optional and install through mise.
+  mise, `gh`, `chezmoi`, `bws` and the lint gates (`shellcheck`) are
+  selected by default. The Kubernetes clients (`kubectl`, `helm`, `kind`,
+  `talosctl`, `kubeseal`, `mc`) are optional and install through mise.
+
+  The recipe also removes any userbox export in `~/.local/bin` that has
+  the same name as a tool in the image, so the image's copy runs on the
+  host.
 - **Flatpak applications:** Firefox, Bitwarden, Slack, Discord, Signal,
   Proton VPN, and Trayscale.
 - **The userbox:** a distrobox container that carries development
