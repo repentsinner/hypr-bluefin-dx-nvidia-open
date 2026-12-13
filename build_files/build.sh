@@ -59,6 +59,7 @@ DESKTOP_APPS=(
     ptyxis                    # Terminal
     thunar                    # File manager
     gvfs                      # Virtual filesystem (network, MTP, trash)
+    gvfs-smb                  # SMB/CIFS shares in Thunar (smb://)
     tumbler                   # Thumbnail service
     mpv                       # Media player
     fish                      # Shell
