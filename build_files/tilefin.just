@@ -553,9 +553,11 @@ setup-gpu-passthrough:
     fi
 
     # nvidia-persistenced holds the GPU open, which blocks the handover; the
-    # hook manages no services (§spec:gpu-handover).
-    if confirm "Disable nvidia-persistenced, which holds the GPU open?"; then
-        sudo systemctl disable --now nvidia-persistenced.service
+    # hook manages no services (§spec:gpu-handover). The driver package's udev
+    # rule starts it at boot through SYSTEMD_WANTS, which disabling ignores, so
+    # only a mask keeps it stopped.
+    if confirm "Mask nvidia-persistenced, which holds the GPU open?"; then
+        sudo systemctl mask --now nvidia-persistenced.service
     fi
 
     if confirm "Add ${USER} to the looking-glass group?"; then

@@ -14,7 +14,7 @@
 #
 # The hook manages no services. Calling systemctl from virtqemud's domain needs
 # rights the policy does not grant, so nvidia-persistenced, which holds the GPU
-# open, is disabled on passthrough machines instead (§spec:passthrough-setup).
+# open, is masked on passthrough machines instead (§spec:passthrough-setup).
 set -euo pipefail
 
 readonly DOMAIN="$1"

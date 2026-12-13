@@ -112,7 +112,7 @@ check "niri renders on the desktop GPU by stable path"     'grep -qF "render-drm
 check "niri ignores the passthrough GPU by stable path"    'grep -qF "ignore-drm-device \"/dev/dri/by-path/pci-0000:01:00.0-render\"" "$(kdl)"'
 check "Looking Glass gets a fullscreen workspace and bind" 'grep -q "open-fullscreen true" "$(kdl)" && grep -q "focus-workspace" "$(kdl)"'
 check "the niri include validates"                         'niri validate -c "$(kdl)" >/dev/null 2>&1 || ! command -v niri >/dev/null'
-check "nvidia-persistenced is disabled"                    'called "systemctl disable --now nvidia-persistenced.service"'
+check "nvidia-persistenced is masked against its udev rule" 'called "systemctl mask --now nvidia-persistenced.service"'
 check "the user joins the looking-glass group"             'called "usermod -aG looking-glass tester"'
 check "the named guest gets the 39-bit limit"              'grep -q "maxphysaddr" "$STUB_DIR/defined.xml" && grep -q "limit=.39" "$STUB_DIR/defined.xml"'
 check "the named guest gets the larger firmware window"    'grep -q "X-PciMmio64Mb,string=131072" "$STUB_DIR/defined.xml"'

@@ -316,7 +316,7 @@ privileged work. `modprobe` from the hook transitions to `kmod_t`, the
 domain the policy already gives module loading, instead of the daemon
 domain gaining module loading. Managing `nvidia-persistenced` from the
 daemon would need rights to start and stop systemd units, so the hook
-leaves services alone and §spec:passthrough-setup disables
+leaves services alone and §spec:passthrough-setup masks
 `nvidia-persistenced` on passthrough machines. The holder scan reads
 other processes' `/proc` only on the refusal path; where policy denies
 those reads, the refusal stands without names.
@@ -477,8 +477,11 @@ remains. It shall:
   functions.
 - Write the passthrough designation (§spec:passthrough-desktop-gpu) on
   confirmation.
-- Disable `nvidia-persistenced` on confirmation. It holds the NVIDIA
-  device open, which blocks the handover (§spec:gpu-handover).
+- Mask `nvidia-persistenced` on confirmation. It holds the NVIDIA
+  device open, which blocks the handover (§spec:gpu-handover). The
+  driver package's udev rule starts it whenever an NVIDIA GPU appears,
+  through `SYSTEMD_WANTS`, and that start ignores a disabled unit, so
+  only a mask keeps it stopped.
 - Add the invoking user to the `looking-glass` group, which owns the
   shared-memory file.
 - Compare the IOMMU's address width with the CPU's, and when it is
@@ -488,7 +491,7 @@ remains. It shall:
 The recipe shall never reboot and shall change nothing the operator has
 not confirmed. Its changes take effect at the next login.
 
-*Cost of disabling nvidia-persistenced*: persistence mode keeps the
+*Cost of masking nvidia-persistenced*: persistence mode keeps the
 driver's GPU state initialised while no client holds the GPU. Without it
 the first CUDA client after an idle period waits for the driver to bring
 the GPU up. On a passthrough machine the GPU leaves the host whenever a
