@@ -422,6 +422,12 @@ On a machine with a passthrough designation:
   (§spec:gpu-handover); GTK 4 applications on Vulkan and Firefox's media
   decoder both do. CUDA does not go through these loaders, so host CUDA
   work keeps the GPU while no guest holds it.
+- Flatpak applications shall get the same loader settings through a
+  global override in each Flatpak installation. A Flatpak inherits the
+  session's variables, but the session's EGL vendor file is a host path
+  that the sandbox's `/usr` lacks. glvnd then probes every GPU, so a
+  Flatpak browser's media decoder holds the NVIDIA device open. The
+  override names the Mesa vendor file at its sandbox path.
 
 The designation reaches niri through an optional include at the end of
 the image's niri config, so machines without a designation read no
@@ -479,6 +485,9 @@ remains. It shall:
   functions.
 - Write the passthrough designation (§spec:passthrough-desktop-gpu) on
   confirmation.
+- Write the Flatpak loader overrides (§spec:passthrough-desktop-gpu) to
+  the system and user installations on confirmation
+  (§spec:flatpak-override-scope).
 - Mask `nvidia-persistenced` on confirmation. It holds the NVIDIA
   device open, which blocks the handover (§spec:gpu-handover). The
   driver package's udev rule starts it whenever an NVIDIA GPU appears,
