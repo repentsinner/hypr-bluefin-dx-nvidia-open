@@ -118,9 +118,17 @@ tmpfiles.d only sets ownership, doesn't create the directory).
 *Status: complete*
 
 - **Terminal**: Ptyxis (GTK4, native distrobox integration).
-- **File manager**: Thunar with gvfs, gvfs-smb (SMB shares) and tumbler.
-  `gvfs-smb` is named explicitly because the build installs with
-  `install_weak_deps=False`.
+- **File manager**: Thunar with gvfs, gvfs-smb (SMB shares), gvfs-fuse
+  and tumbler. `gvfs-smb` and `gvfs-fuse` are named explicitly because
+  the build installs with `install_weak_deps=False`.
+- **Network files in Flatpak apps**: every gvfs mount shall have a local
+  path under `/run/user/<uid>/gvfs`, which `gvfs-fuse` provides.
+
+  *Why*: a Flatpak app reaches a file outside its sandbox through the
+  document portal, which forwards only local paths. Without one, Thunar
+  hands the app an `smb://` URI, and the Firefox and Zen Flatpaks cannot
+  open it. Granting the browsers `xdg-run/gvfs` was rejected as the
+  default because it widens every sandbox it touches.
 - **Media**: mpv.
 - **Polkit**: lxpolkit.
 - **Utilities**: rofimoji, network-manager-applet, wdisplays.
