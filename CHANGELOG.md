@@ -1,3 +1,10 @@
+# [0.18.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.17.0...v0.18.0) (2026-12-13)
+
+
+### Features
+
+* **setup-user:** offer Zen, Ristretto and Ente Photos Flatpaks ([116fd40](https://github.com/repentsinner/tilefin-nvidia-open/commit/116fd4042ea8ca2048f21ee0e4506ea9dfac5130))
+
 # [0.17.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.16.0...v0.17.0) (2026-12-13)
 
 
