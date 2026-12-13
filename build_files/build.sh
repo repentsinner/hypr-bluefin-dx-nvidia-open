@@ -60,6 +60,7 @@ DESKTOP_APPS=(
     thunar                    # File manager
     gvfs                      # Virtual filesystem (network, MTP, trash)
     gvfs-smb                  # SMB/CIFS shares in Thunar (smb://)
+    gvfs-fuse                 # Local paths, which the Flatpak document portal needs
     tumbler                   # Thumbnail service
     mpv                       # Media player
     fish                      # Shell
