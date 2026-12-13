@@ -51,14 +51,17 @@ setup-user image="":
         "kubernetes")
 
     # Flatpak apps selection
-    FLATPAK_APPS=$(gum choose --no-limit --selected="Firefox,Bitwarden" \
+    FLATPAK_APPS=$(gum choose --no-limit --selected="Zen,Firefox,Bitwarden" \
+        "Zen" \
         "Firefox" \
         "Bitwarden" \
         "Slack" \
         "Discord" \
         "Signal" \
         "Proton VPN" \
-        "Trayscale")
+        "Trayscale" \
+        "Ristretto" \
+        "Ente Photos")
 
     # Userbox
     INSTALL_USERBOX=$(gum choose --selected="Yes" "Yes" "No" \
@@ -167,6 +170,7 @@ setup-user image="":
         echo "==> Installing Flatpak apps..."
         flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
         FLATPAK_IDS=()
+        echo "$FLATPAK_APPS" | grep -q "Zen"        && FLATPAK_IDS+=("app.zen_browser.zen")
         echo "$FLATPAK_APPS" | grep -q "Firefox"   && FLATPAK_IDS+=("org.mozilla.firefox")
         echo "$FLATPAK_APPS" | grep -q "Bitwarden" && FLATPAK_IDS+=("com.bitwarden.desktop")
         echo "$FLATPAK_APPS" | grep -q "Slack"     && FLATPAK_IDS+=("com.slack.Slack")
@@ -174,6 +178,8 @@ setup-user image="":
         echo "$FLATPAK_APPS" | grep -q "Signal"     && FLATPAK_IDS+=("org.signal.Signal")
         echo "$FLATPAK_APPS" | grep -q "Proton VPN" && FLATPAK_IDS+=("com.protonvpn.www")
         echo "$FLATPAK_APPS" | grep -q "Trayscale"  && FLATPAK_IDS+=("dev.deedles.Trayscale")
+        echo "$FLATPAK_APPS" | grep -q "Ristretto"  && FLATPAK_IDS+=("org.xfce.ristretto")
+        echo "$FLATPAK_APPS" | grep -q "Ente Photos" && FLATPAK_IDS+=("io.ente.photos")
         if [ ${#FLATPAK_IDS[@]} -gt 0 ]; then
             flatpak install --user --noninteractive flathub "${FLATPAK_IDS[@]}"
         fi

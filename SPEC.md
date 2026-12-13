@@ -134,7 +134,8 @@ tmpfiles.d only sets ownership, doesn't create the directory).
 - **Utilities**: rofimoji, network-manager-applet, wdisplays.
 - **Shell**: fish.
 - **Flatpaks** (installed by `ujust setup-user`, not baked into image):
-  Bitwarden, Firefox, Slack, Trayscale (§spec:tailscale).
+  Bitwarden, Firefox, Zen, Slack, Trayscale (§spec:tailscale),
+  Ristretto, Ente Photos.
 
 ## Theming §spec:theming
 
@@ -949,8 +950,9 @@ default, user deselects with space):
    lint gate (shellcheck), and the Kubernetes clients. Installed to
    `~/.local/bin` via vendor curl installers, upstream release
    binaries, or `mise use -g`. All idempotent.
-2. **Flatpak apps** — Firefox, Bitwarden (selected by default); Slack,
-   Discord, Signal, Proton VPN (available, unselected). Installed as
+2. **Flatpak apps** — Zen, Firefox, Bitwarden (selected by default); Slack,
+   Discord, Signal, Proton VPN, Trayscale, Ristretto, Ente Photos
+   (available, unselected). Installed as
    user Flatpaks (`--user`), which persist in `~/.local/share/flatpak`
    and self-update independently of the image.
 3. **Userbox container** — yes/no. Assembles from
