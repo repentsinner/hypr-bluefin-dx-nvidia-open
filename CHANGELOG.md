@@ -1,3 +1,10 @@
+## [0.14.2](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.1...v0.14.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **passthrough:** mask nvidia-persistenced so its udev rule cannot restart it ([5803a54](https://github.com/repentsinner/tilefin-nvidia-open/commit/5803a549c3eaca54539aff344bcc0b2939019d85))
+
 ## [0.14.1](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.0...v0.14.1) (2026-12-13)
 
 
