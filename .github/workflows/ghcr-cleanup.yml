@@ -30,7 +30,7 @@ jobs:
       # image that also carries latest only unlinks the tag; the image goes
       # once its last tag does. Channel and release tags never match.
       - name: Expire daily snapshot tags
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           package: ${{ github.event.repository.name }}
           use-regex: true
@@ -41,7 +41,7 @@ jobs:
       # Untagged images get a week's grace for anything pulled by digest;
       # signatures whose image is gone are deleted.
       - name: Delete untagged images and orphaned signatures
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           package: ${{ github.event.repository.name }}
           use-regex: true
