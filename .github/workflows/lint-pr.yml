@@ -2,7 +2,9 @@
 name: Lint PR title
 
 on:
-  pull_request_target:
+  # The check reads only the PR's title, so it needs no secrets. GitHub
+  # blocks pull_request_target on public repositories by default.
+  pull_request:
     types:
       - opened
       - reopened
