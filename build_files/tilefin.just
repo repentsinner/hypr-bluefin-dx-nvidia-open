@@ -40,12 +40,13 @@ setup-user image="":
     echo ""
 
     # Native CLI tools selection
-    NATIVE_TOOLS=$(gum choose --no-limit --selected="Claude Code,uv,mise,gh,chezmoi,lint gates" \
+    NATIVE_TOOLS=$(gum choose --no-limit --selected="Claude Code,uv,mise,gh,chezmoi,bws,lint gates" \
         "Claude Code" \
         "uv" \
         "mise" \
         "gh" \
         "chezmoi" \
+        "bws" \
         "lint gates" \
         "kubernetes")
 
@@ -62,6 +63,20 @@ setup-user image="":
     # Userbox
     INSTALL_USERBOX=$(gum choose --selected="Yes" "Yes" "No" \
         --header="Assemble userbox container?")
+
+    # Userbox exports that shadow the image's own copies (§spec:stale-userbox-exports).
+    # An older userbox.ini exported the shell tools; distrobox never removes
+    # an export when its entry leaves the .ini, and ~/.local/bin precedes
+    # /usr/bin on PATH, so the wrapper keeps winning and runs the tool inside
+    # the container. Only distrobox wrappers whose name the image ships go.
+    for WRAPPER in "$HOME"/.local/bin/*; do
+        [ -f "$WRAPPER" ] || continue
+        head -n 2 "$WRAPPER" | grep -qx '# distrobox_binary' || continue
+        if [ -x "/usr/bin/$(basename "$WRAPPER")" ]; then
+            echo "==> Removing stale userbox export ${WRAPPER} (the image ships /usr/bin/$(basename "$WRAPPER"))"
+            rm -f "$WRAPPER"
+        fi
+    done
 
     # Install selected native CLI tools
     if [ -n "$NATIVE_TOOLS" ]; then
@@ -95,6 +110,20 @@ setup-user image="":
         if echo "$NATIVE_TOOLS" | grep -qx "chezmoi"; then
             echo "  chezmoi..."
             sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+        fi
+        # bws, the Bitwarden Secrets Manager CLI. Its releases share a
+        # repository with the SDK's other packages, so the latest release is
+        # often not a bws one: pick the newest bws-v* tag instead.
+        if echo "$NATIVE_TOOLS" | grep -qx "bws"; then
+            echo "  bws..."
+            BWS_VER=$(curl -fsSL "https://api.github.com/repos/bitwarden/sdk-sm/releases?per_page=30" \
+                | sed -n 's/.*"tag_name": *"bws-v\([^"]*\)".*/\1/p' | head -1)
+            BWS_TMP=$(mktemp -d)
+            curl -fsSL -o "$BWS_TMP/bws.zip" \
+                "https://github.com/bitwarden/sdk-sm/releases/download/bws-v${BWS_VER}/bws-x86_64-unknown-linux-gnu-${BWS_VER}.zip"
+            unzip -q -o "$BWS_TMP/bws.zip" bws -d "$BWS_TMP"
+            install -Dm755 "$BWS_TMP/bws" "$HOME/.local/bin/bws"
+            rm -rf "$BWS_TMP"
         fi
         # shellcheck only. Project ci.sh scripts call it by name and guard it
         # with `command -v`, so an absent copy is skipped in silence and a
