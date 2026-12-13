@@ -118,7 +118,9 @@ tmpfiles.d only sets ownership, doesn't create the directory).
 *Status: complete*
 
 - **Terminal**: Ptyxis (GTK4, native distrobox integration).
-- **File manager**: Thunar with gvfs and tumbler.
+- **File manager**: Thunar with gvfs, gvfs-smb (SMB shares) and tumbler.
+  `gvfs-smb` is named explicitly because the build installs with
+  `install_weak_deps=False`.
 - **Media**: mpv.
 - **Polkit**: lxpolkit.
 - **Utilities**: rofimoji, network-manager-applet, wdisplays.
