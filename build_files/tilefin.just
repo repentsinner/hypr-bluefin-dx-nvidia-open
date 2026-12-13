@@ -552,6 +552,21 @@ setup-gpu-passthrough:
         echo "Wrote $ETC/tilefin/gpu-passthrough.conf and $ETC/niri/gpu-passthrough.kdl."
     fi
 
+    # Flatpak apps inherit the session's loader variables, but the session's
+    # EGL vendor file is a host path the sandbox's /usr does not have, and an
+    # unresolvable vendor list sends glvnd back to probing every GPU. Each
+    # installation reads only its own overrides (§spec:flatpak-override-scope),
+    # and the browsers setup-user installs live in the user installation.
+    FLATPAK_GPU_ENV=(
+        "--env=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/lib/x86_64-linux-gnu/GL/glvnd/egl_vendor.d/50_mesa.json"
+        "--env=__GLX_VENDOR_LIBRARY_NAME=mesa"
+        "--env=VK_LOADER_DRIVERS_DISABLE=*nvidia*"
+    )
+    if confirm "Keep Flatpak apps off ${PT}?"; then
+        sudo flatpak override --system "${FLATPAK_GPU_ENV[@]}"
+        flatpak override --user "${FLATPAK_GPU_ENV[@]}"
+    fi
+
     # nvidia-persistenced holds the GPU open, which blocks the handover; the
     # hook manages no services (§spec:gpu-handover).
     if confirm "Disable nvidia-persistenced, which holds the GPU open?"; then

@@ -14,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 STUB_BIN="$TMP/bin"
 mkdir -p "$STUB_BIN"
 printf '#!/usr/bin/bash\n"$@"\n' > "$STUB_BIN/sudo"
-for cmd in systemctl usermod; do
+for cmd in systemctl usermod flatpak; do
     printf '#!/usr/bin/bash\necho "%s $*" >> "$STUB_DIR/calls"\n' "$cmd" > "$STUB_BIN/$cmd"
 done
 cat > "$STUB_BIN/virsh" <<'STUB'
@@ -112,7 +112,11 @@ check "niri renders on the desktop GPU by stable path"     'grep -qF "render-drm
 check "niri ignores the passthrough GPU by stable path"    'grep -qF "ignore-drm-device \"/dev/dri/by-path/pci-0000:01:00.0-render\"" "$(kdl)"'
 check "Looking Glass gets a fullscreen workspace and bind" 'grep -q "open-fullscreen true" "$(kdl)" && grep -q "focus-workspace" "$(kdl)"'
 check "the niri include validates"                         'niri validate -c "$(kdl)" >/dev/null 2>&1 || ! command -v niri >/dev/null'
-check "nvidia-persistenced is disabled"                    'called "systemctl disable --now nvidia-persistenced.service"'
+# shellcheck disable=SC2034 # read inside the condition strings check() evals
+FLATPAK_ENV="--env=__EGL_VENDOR_LIBRARY_FILENAMES=/usr/lib/x86_64-linux-gnu/GL/glvnd/egl_vendor.d/50_mesa.json --env=__GLX_VENDOR_LIBRARY_NAME=mesa --env=VK_LOADER_DRIVERS_DISABLE=*nvidia*"
+check "system Flatpaks load only Mesa, at the sandbox path"  'called "flatpak override --system $FLATPAK_ENV"'
+check "user Flatpaks load only Mesa, at the sandbox path"    'called "flatpak override --user $FLATPAK_ENV"'
+check "nvidia-persistenced is disabled"                   'called "systemctl disable --now nvidia-persistenced.service"'
 check "the user joins the looking-glass group"             'called "usermod -aG looking-glass tester"'
 check "the named guest gets the 39-bit limit"              'grep -q "maxphysaddr" "$STUB_DIR/defined.xml" && grep -q "limit=.39" "$STUB_DIR/defined.xml"'
 check "the named guest gets the larger firmware window"    'grep -q "X-PciMmio64Mb,string=131072" "$STUB_DIR/defined.xml"'
