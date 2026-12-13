@@ -68,7 +68,7 @@ jobs:
 
       # version.txt carries the current release (flywheel writes it). Every
       # build labels the image with it, and daily builds put it in their
-      # snapshot tag, so a snapshot names the release it builds on
+      # snapshot tag, so a snapshot names the release it contains
       # (§spec:daily-tag-provenance, §spec:oci-version-label). A release tag
       # must agree with it, or the stable channel would publish one version
       # under another's number.
@@ -92,7 +92,7 @@ jobs:
         id: metadata
         with:
           # Two channels (§spec:image-channels). Daily and main builds feed
-          # latest, with a dated snapshot naming the release it builds on;
+          # latest, with a dated snapshot naming the release it contains;
           # release tag builds feed stable, with the version as a rollback
           # target, and never move latest.
           tags: |

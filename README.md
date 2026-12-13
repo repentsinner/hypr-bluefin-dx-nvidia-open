@@ -185,7 +185,7 @@ The image is published on two channels:
 
 - **`latest`** (the default) rebuilds from `main` every day and on every
   merge. Each build also gets a dated snapshot tag that names the release
-  it builds on, such as `latest.v0.12.0.20261114`.
+  it contains, such as `latest.v0.12.0.20261114`.
 - **`stable`** moves only when a new release is tagged. Each release is
   also published under its version, such as `0.12.0`.
 
