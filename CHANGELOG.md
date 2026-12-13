@@ -1,3 +1,10 @@
+# [0.16.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.15.1...v0.16.0) (2026-12-13)
+
+
+### Features
+
+* **desktop:** give gvfs mounts local paths for Flatpak apps ([324c5c1](https://github.com/repentsinner/tilefin-nvidia-open/commit/324c5c14d122624e1151cfd39e0625b0349c1b48))
+
 ## [0.15.1](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.15.0...v0.15.1) (2026-12-13)
 
 
