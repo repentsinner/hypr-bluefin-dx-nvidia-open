@@ -1,3 +1,11 @@
+## [0.15.1](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.15.0...v0.15.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **passthrough:** keep Flatpak apps off the passthrough GPU ([1ecb659](https://github.com/repentsinner/tilefin-nvidia-open/commit/1ecb6592de87c3ed915d970a287f609dedf44d76))
+* **passthrough:** merge main into the Flatpak GPU override ([b816533](https://github.com/repentsinner/tilefin-nvidia-open/commit/b816533004898e775c00123edb2271756da14018))
+
 # [0.15.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.14.2...v0.15.0) (2026-12-13)
 
 
