@@ -1,3 +1,10 @@
+# [0.19.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.18.0...v0.19.0) (2026-12-17)
+
+
+### Features
+
+* **setup-user:** set the default browser for links ([b99a9fa](https://github.com/repentsinner/tilefin-nvidia-open/commit/b99a9fa48dfbc244ce91ba156df956bdcac24352))
+
 # [0.18.0](https://github.com/repentsinner/tilefin-nvidia-open/compare/v0.17.0...v0.18.0) (2026-12-13)
 
 
