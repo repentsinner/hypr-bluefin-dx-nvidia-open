@@ -146,6 +146,12 @@ The recipe offers a menu of:
   host.
 - **Flatpak applications:** Zen, Firefox, Bitwarden, Slack, Discord, Signal,
   Proton VPN, Trayscale, Ristretto (image viewer) and Ente Photos.
+
+  After installing them, the recipe sets the browser that opens links from
+  other applications. Zen is the default when it's installed. If both Zen
+  and Firefox are installed, the recipe asks which one to use. To change
+  the choice later, run `ujust default-browser`, or name the browser:
+  `ujust default-browser org.mozilla.firefox`.
 - **The userbox:** a distrobox container that carries development
   toolchains needing a full Fedora userland. It exports `fvm`, the Flutter
   version manager, to `~/.local/bin`.
