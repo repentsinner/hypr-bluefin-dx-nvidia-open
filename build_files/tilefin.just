@@ -197,6 +197,12 @@ setup-user image="":
     flatpak override --user --env=ELECTRON_ENABLE_WAYLAND=1
     flatpak override --user --env=ELECTRON_OZONE_PLATFORM_HINT=wayland
 
+    # Default browser (§spec:default-browser). Outside the app-selection
+    # branch so a re-run reaches browsers installed earlier.
+    echo ""
+    echo "==> Setting the default browser..."
+    just --justfile "{{justfile()}}" default-browser
+
     # Assemble userbox container
     if [ "$INSTALL_USERBOX" = "Yes" ]; then
         echo ""
@@ -216,6 +222,54 @@ setup-user image="":
 
     echo ""
     echo "==> Done. Restart your shell or run: source ~/.bashrc"
+
+# Set the browser that opens links from other apps (optional: Flatpak app ID)
+default-browser browser="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # The browsers setup-user offers, in order of preference. Zen leads
+    # because the image's own default (Fedora's mimeapps.list) is Firefox.
+    KNOWN=(app.zen_browser.zen org.mozilla.firefox)
+    TYPES=(x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml)
+
+    INSTALLED=()
+    for id in "${KNOWN[@]}"; do
+        flatpak info "$id" >/dev/null 2>&1 && INSTALLED+=("$id")
+    done
+
+    if [ -n "{{browser}}" ]; then
+        if ! flatpak info "{{browser}}" >/dev/null 2>&1; then
+            echo "{{browser}} is not installed. Install it with: flatpak install --user flathub {{browser}}" >&2
+            exit 1
+        fi
+        CHOICE="{{browser}}"
+    elif [ ${#INSTALLED[@]} -eq 0 ]; then
+        echo "No browser to set: install Zen or Firefox first (ujust setup-user)."
+        exit 0
+    elif [ ${#INSTALLED[@]} -eq 1 ]; then
+        CHOICE="${INSTALLED[0]}"
+    else
+        # Re-running keeps an earlier choice selected.
+        CURRENT=$(xdg-mime query default x-scheme-handler/https 2>/dev/null || true)
+        CURRENT="${CURRENT%.desktop}"
+        SELECTED="${INSTALLED[0]}"
+        for id in "${INSTALLED[@]}"; do
+            [ "$id" = "$CURRENT" ] && SELECTED="$id"
+        done
+        # Esc in gum exits non-zero; treat it as no choice.
+        CHOICE=$(gum choose --header="Default browser" --selected="$SELECTED" "${INSTALLED[@]}" || true)
+    fi
+
+    if [ -z "$CHOICE" ]; then
+        echo "No browser chosen; the default is unchanged."
+        exit 0
+    fi
+    # The user's ~/.config/mimeapps.list overrides the image's Firefox default.
+    for t in "${TYPES[@]}"; do
+        xdg-mime default "$CHOICE.desktop" "$t"
+    done
+    echo "==> Links open in $CHOICE."
 
 # Toggle production-mode update lock (--start | --stop | --start-from-current)
 production-mode mode="--start":

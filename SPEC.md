@@ -983,6 +983,27 @@ the container: the prompt reported the container on the host, and
 catches every shadowing wrapper without a list of tool names to keep in
 step with the image.
 
+#### Default browser §spec:default-browser
+
+`ujust default-browser [app-id]` shall hand `x-scheme-handler/http`,
+`x-scheme-handler/https`, `text/html` and `application/xhtml+xml` to one
+installed browser Flatpak through `xdg-mime default`, which writes the
+user's `~/.config/mimeapps.list`. `setup-user` shall run it after the
+Flatpak installs, outside the app-selection branch.
+
+- With an app ID, the recipe sets that browser, and fails if it is not
+  installed.
+- Without one, it considers Zen and Firefox, in that order. One installed
+  browser becomes the default. With both, a gum menu asks, preselecting
+  the current default or else Zen. With neither, it changes nothing.
+
+*Why*: Fedora's `/usr/share/applications/mimeapps.list` sends web links
+to Firefox, and `setup-user` installs Zen beside it, so every new account
+opened links in Firefox. A browser's own "make default" button can't fix
+it, because a Flatpak can't write the host's `mimeapps.list`. niri ships
+no settings panel for default applications, so the recipe is also the way
+to change the choice later.
+
 ### Compose provider §spec:compose-provider
 
 The image installs `docker-compose`.
